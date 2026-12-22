@@ -15,6 +15,8 @@
  * ARTWORK       Hosted in Webflow assets; URLs are in CONFIG.artwork.
  *
  * QA            ?ldpreview=1  ignore the start date
+ *               ?ldday=30     pretend it is noon on 28, 29, 30 or 31 Dec (moves the
+ *                             ball and the countdown; no ldpreview needed)
  *               ?ldgeo=US     pretend to be in a country (US, CA, FR, GB...)
  *               ?ldexit=1     open the pop-up straight away
  *               ?ldreset=1    forget earlier dismissals and the cached country
@@ -123,9 +125,11 @@
     store('localStorage', CONFIG.geoKey, null);
   }
 
+  var testDay = /^(28|29|30|31)$/.test(qs.get('ldday') || '') ? Number(qs.get('ldday')) : 0;
+
   var lastEnd = Math.max.apply(null, Object.keys(MARKETS).map(function (k) { return Date.parse(MARKETS[k].end); }));
   if (Date.now() >= lastEnd) return;
-  if (Date.now() < Date.parse(CONFIG.start) && qs.get('ldpreview') !== '1') return;
+  if (Date.now() < Date.parse(CONFIG.start) && qs.get('ldpreview') !== '1' && !testDay) return;
 
   function pageLang() {
     var l = document.documentElement.getAttribute('lang') || window.location.pathname.split('/')[1] || '';
@@ -411,6 +415,9 @@
   /* ===================== 7. RUN ===================== */
   function run(M) {
     var END = Date.parse(M.end), roots = [], timer = null, bar = null, unpush = null, popup = null;
+    // ?ldday: shift the clock to noon that day, in the market's own end time zone
+    var skew = testDay ? END - (31 - testDay) * 864e5 - 432e5 - Date.now() : 0;
+    function left() { return END - Date.now() - skew; }
 
     /* ---- top bar ---- */
     function closeBar() {
@@ -464,7 +471,7 @@
     function onExit(e) {
       if (e.relatedTarget || e.clientY > CONFIG.exitMargin || !mq.matches) return;
       document.removeEventListener('mouseout', onExit);
-      if (store('sessionStorage', CONFIG.popupKey) === '1' || Date.now() >= END) return;
+      if (store('sessionStorage', CONFIG.popupKey) === '1' || left() <= 0) return;
       openPopup();
     }
 
@@ -517,7 +524,7 @@
 
     /* ---- one countdown for both ---- */
     function tick() {
-      var s = Math.floor((END - Date.now()) / 1000);
+      var s = Math.floor(left() / 1000);
       if (s < 0) {
         clearInterval(timer);
         closeBar();
