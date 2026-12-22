@@ -270,6 +270,7 @@
 @keyframes ldgGlow{0%,100%{box-shadow:0 0 18px 4px rgba(255,226,160,.45),0 0 60px 18px rgba(255,210,140,.16)}50%{box-shadow:0 0 26px 7px rgba(255,230,170,.65),0 0 80px 26px rgba(255,214,150,.24)}}
 @media (prefers-reduced-motion:reduce){.ldg-modal--panel .ldg-modal__panel::after,.ldg-modal--panel .ldg-modal__scrim::after{animation:none}}`,
     fr: `.ldg-modal__bg{background-position:72% 40%}
+.ldg-modal__in{max-width:680px}
 .ldg-modal__h{font-size:clamp(30px,3.2vw,40px)}
 .ldg-modal__sub{max-width:40ch}
 .ldg-timer{gap:16px;padding:15px 22px 15px 20px}
